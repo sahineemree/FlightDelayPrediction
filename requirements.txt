@@ -1,0 +1,8 @@
+fastapi
+uvicorn
+pandas
+scikit-learn
+xgboost
+category-encoders
+jinja2
+pydantic

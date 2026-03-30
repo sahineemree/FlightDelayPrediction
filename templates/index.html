@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flight Delay Predictor</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #111827;
+      --muted: #94a3b8;
+      --text: #e2e8f0;
+      --accent: #22c55e;
+      --danger: #ef4444;
+      --input: #1f2937;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, Arial, sans-serif;
+      background: linear-gradient(135deg, #0b1020 0%, #111827 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+    .card {
+      width: 100%;
+      max-width: 760px;
+      background: rgba(17, 24, 39, 0.95);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+    }
+    h1 { margin-top: 0; margin-bottom: 8px; }
+    p { color: var(--muted); margin-top: 0; }
+    form {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .field.full { grid-column: 1 / -1; }
+    label { font-size: 14px; color: #cbd5e1; }
+    input, select {
+      background: var(--input);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+    button {
+      grid-column: 1 / -1;
+      margin-top: 8px;
+      background: var(--accent);
+      color: #052e16;
+      border: 0;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:hover { filter: brightness(1.05); }
+    .result {
+      margin-top: 16px;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0b1220;
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+    }
+    .error { color: var(--danger); }
+    .ok { color: #86efac; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Flight Delay Prediction</h1>
+    <p>Fill in the flight details to get a delay probability estimate. (Uçuş bilgilerini girerek gecikme olasılığı tahmini alın.)</p>
+
+    <form id="predictForm">
+      <div class="field">
+        <label for="AIRLINE">AIRLINE (Havayolu)</label>
+        <select id="AIRLINE" name="AIRLINE" required>
+          <option value="" disabled selected>Select an airline (Havayolu seçin)</option>
+          <option value="AA">AA - American Airlines (Amerikan Havayolları)</option>
+          <option value="AS">AS - Alaska Airlines (Alaska Havayolları)</option>
+          <option value="B6">B6 - JetBlue Airways (JetBlue)</option>
+          <option value="DL">DL - Delta Air Lines (Delta Havayolları)</option>
+          <option value="EV">EV - ExpressJet Airlines (ExpressJet)</option>
+          <option value="F9">F9 - Frontier Airlines (Frontier Havayolları)</option>
+          <option value="HA">HA - Hawaiian Airlines (Hawaiian Havayolları)</option>
+          <option value="MQ">MQ - Envoy Air (Envoy Air)</option>
+          <option value="NK">NK - Spirit Airlines (Spirit Havayolları)</option>
+          <option value="OO">OO - SkyWest Airlines (SkyWest)</option>
+          <option value="UA">UA - United Airlines (United Havayolları)</option>
+          <option value="US">US - US Airways (US Airways)</option>
+          <option value="VX">VX - Virgin America (Virgin America)</option>
+          <option value="WN">WN - Southwest Airlines (Southwest)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="ORIGIN_AIRPORT">ORIGIN AIRPORT (Kalkış Havaalanı)</label>
+        <select id="ORIGIN_AIRPORT" name="ORIGIN_AIRPORT" required>
+          <option value="" disabled selected>Select origin (Kalkış seçin)</option>
+          <option value="ATL">ATL - Atlanta</option>
+          <option value="ORD">ORD - Chicago O'Hare</option>
+          <option value="DFW">DFW - Dallas/Fort Worth</option>
+          <option value="DEN">DEN - Denver</option>
+          <option value="LAX">LAX - Los Angeles</option>
+          <option value="JFK">JFK - New York (JFK)</option>
+          <option value="SFO">SFO - San Francisco</option>
+          <option value="SEA">SEA - Seattle</option>
+          <option value="LAS">LAS - Las Vegas</option>
+          <option value="MCO">MCO - Orlando</option>
+          <option value="CLT">CLT - Charlotte</option>
+          <option value="PHX">PHX - Phoenix</option>
+          <option value="IAH">IAH - Houston (IAH)</option>
+          <option value="EWR">EWR - Newark</option>
+          <option value="MSP">MSP - Minneapolis</option>
+          <option value="DTW">DTW - Detroit</option>
+          <option value="BOS">BOS - Boston</option>
+          <option value="LGA">LGA - New York (LGA)</option>
+          <option value="FLL">FLL - Fort Lauderdale</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="DESTINATION_AIRPORT">DESTINATION AIRPORT (Varış Havaalanı)</label>
+        <select id="DESTINATION_AIRPORT" name="DESTINATION_AIRPORT" required>
+          <option value="" disabled selected>Select destination (Varış seçin)</option>
+          <option value="ATL">ATL - Atlanta</option>
+          <option value="ORD">ORD - Chicago O'Hare</option>
+          <option value="DFW">DFW - Dallas/Fort Worth</option>
+          <option value="DEN">DEN - Denver</option>
+          <option value="LAX">LAX - Los Angeles</option>
+          <option value="JFK">JFK - New York (JFK)</option>
+          <option value="SFO">SFO - San Francisco</option>
+          <option value="SEA">SEA - Seattle</option>
+          <option value="LAS">LAS - Las Vegas</option>
+          <option value="MCO">MCO - Orlando</option>
+          <option value="CLT">CLT - Charlotte</option>
+          <option value="PHX">PHX - Phoenix</option>
+          <option value="IAH">IAH - Houston (IAH)</option>
+          <option value="EWR">EWR - Newark</option>
+          <option value="MSP">MSP - Minneapolis</option>
+          <option value="DTW">DTW - Detroit</option>
+          <option value="BOS">BOS - Boston</option>
+          <option value="LGA">LGA - New York (LGA)</option>
+          <option value="FLL">FLL - Fort Lauderdale</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="DISTANCE">DISTANCE (Mesafe)</label>
+        <input id="DISTANCE" name="DISTANCE" type="number" min="1" step="0.01" required />
+      </div>
+      <div class="field">
+        <label for="MONTH">MONTH (Ay)</label>
+        <select id="MONTH" name="MONTH" required>
+          <option value="" disabled selected>Select month (Ay seçin)</option>
+          <option value="1">January (Ocak)</option>
+          <option value="2">February (Şubat)</option>
+          <option value="3">March (Mart)</option>
+          <option value="4">April (Nisan)</option>
+          <option value="5">May (Mayıs)</option>
+          <option value="6">June (Haziran)</option>
+          <option value="7">July (Temmuz)</option>
+          <option value="8">August (Ağustos)</option>
+          <option value="9">September (Eylül)</option>
+          <option value="10">October (Ekim)</option>
+          <option value="11">November (Kasım)</option>
+          <option value="12">December (Aralık)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="DAY_OF_WEEK">DAY OF WEEK (Gün)</label>
+        <select id="DAY_OF_WEEK" name="DAY_OF_WEEK" required>
+          <option value="" disabled selected>Select day (Gün seçin)</option>
+          <option value="1">Monday (Pazartesi)</option>
+          <option value="2">Tuesday (Salı)</option>
+          <option value="3">Wednesday (Çarşamba)</option>
+          <option value="4">Thursday (Perşembe)</option>
+          <option value="5">Friday (Cuma)</option>
+          <option value="6">Saturday (Cumartesi)</option>
+          <option value="7">Sunday (Pazar)</option>
+        </select>
+      </div>
+      <div class="field full">
+        <label for="SCHEDULED_DEPARTURE">SCHEDULED DEPARTURE (HH.MM) (Planlanan Kalkış - HH.MM)</label>
+        <input
+          id="SCHEDULED_DEPARTURE"
+          name="SCHEDULED_DEPARTURE"
+          placeholder="09.30"
+          inputmode="numeric"
+          autocomplete="off"
+          maxlength="5"
+          required
+        />
+      </div>
+      <button type="submit">Predict (Tahmin Et)</button>
+    </form>
+
+    <div id="result" class="result">Your result will appear here. (Sonuç burada görünecek.)</div>
+  </div>
+
+  <script>
+    const form = document.getElementById("predictForm");
+    const resultBox = document.getElementById("result");
+    const departureInput = document.getElementById("SCHEDULED_DEPARTURE");
+
+    function formatToHHdotMM(raw) {
+      const digits = String(raw).replace(/\D/g, "").slice(0, 4);
+      if (digits.length <= 2) return digits;
+      return digits.slice(0, 2) + "." + digits.slice(2);
+    }
+
+    function toHHMM(raw) {
+      return String(raw).replace(/\D/g, "").padStart(4, "0").slice(0, 4);
+    }
+
+    departureInput.addEventListener("input", () => {
+      departureInput.value = formatToHHdotMM(departureInput.value);
+    });
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const payload = {
+        AIRLINE: form.AIRLINE.value.trim(),
+        ORIGIN_AIRPORT: form.ORIGIN_AIRPORT.value.trim(),
+        DESTINATION_AIRPORT: form.DESTINATION_AIRPORT.value.trim(),
+        DISTANCE: Number(form.DISTANCE.value),
+        MONTH: Number(form.MONTH.value),
+        DAY_OF_WEEK: Number(form.DAY_OF_WEEK.value),
+        SCHEDULED_DEPARTURE: toHHMM(form.SCHEDULED_DEPARTURE.value)
+      };
+
+      resultBox.textContent = "Calculating prediction... (Tahmin hesaplanıyor...)";
+      resultBox.className = "result";
+
+      try {
+        const response = await fetch("/predict", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data.detail || "Unknown error");
+        }
+
+        const prob = Number(data.delay_probability) * 100;
+        resultBox.textContent = `Delay probability: ${prob.toFixed(2)}% (Gecikme olasılığı: ${prob.toFixed(2)}%)`;
+        resultBox.classList.add("ok");
+      } catch (err) {
+        resultBox.textContent = `Error: ${err.message} (Hata)`;
+        resultBox.classList.add("error");
+      }
+    });
+  </script>
+</body>
+</html>
